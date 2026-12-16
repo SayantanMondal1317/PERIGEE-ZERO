@@ -1,272 +1,457 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-  <meta name="google-site-verification" content="gO0CTOShHkXM061GOuPzrd6EWwAwOj2rq7mWO-B2IdI" />
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Perigee Zero: Europa Clipper Gravity-Assist Trajectory Reconstruction</title>
-  <meta name="description" content="Perigee Zero is an open-source, hands-on computational astrodynamics course by the Astronomy Club, IIT Kanpur. Students reconstruct NASA's Europa Clipper Mars–Earth gravity-assist trajectory in Python using real JPL HORIZONS data.">
-  <meta name="keywords" content="Perigee Zero, Europa Clipper, gravity assist, Astronomy Club IIT Kanpur, JPL HORIZONS, orbital mechanics, Python">
-  <style>
-    :root {
-      --bg: #0b0f1a;
-      --surface: #131a2b;
-      --text: #e6e9f2;
-      --muted: #9aa3b8;
-      --accent: #7aa2ff;
-      --accent-2: #b38cff;
-      --border: #22304d;
-      color-scheme: dark;
-    }
-    * { box-sizing: border-box; }
-    html { scroll-behavior: smooth; }
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      line-height: 1.65;
-      color: var(--text);
-      background: var(--bg);
-    }
-    header {
-      padding: 4rem 1.5rem 3rem;
-      text-align: center;
-      background: radial-gradient(ellipse at top, #1b2547 0%, var(--bg) 70%);
-      border-bottom: 1px solid var(--border);
-    }
-    header .tag {
-      display: inline-block;
-      font-size: 0.85rem;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent-2);
-      margin-bottom: 1rem;
-    }
-    header h1 {
-      margin: 0 0 1rem;
-      font-size: clamp(2rem, 5vw, 3rem);
-      line-height: 1.15;
-    }
-    header p.lead {
-      max-width: 44rem;
-      margin: 0 auto;
-      color: var(--muted);
-      font-size: 1.15rem;
-    }
-    nav {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
-      gap: 0.5rem 1.25rem;
-      padding: 1rem 1.5rem;
-      border-bottom: 1px solid var(--border);
-      position: sticky;
-      top: 0;
-      background: rgba(11, 15, 26, 0.92);
-      backdrop-filter: blur(6px);
-      z-index: 10;
-    }
-    nav a {
-      color: var(--accent);
-      text-decoration: none;
-      font-size: 0.95rem;
-    }
-    nav a:hover { text-decoration: underline; }
-    main {
-      max-width: 52rem;
-      margin: 0 auto;
-      padding: 2.5rem 1.5rem 4rem;
-    }
-    section { margin-bottom: 3.5rem; }
-    h2 {
-      font-size: 1.6rem;
-      margin: 0 0 1rem;
-      padding-bottom: 0.4rem;
-      border-bottom: 1px solid var(--border);
-    }
-    h3 { font-size: 1.15rem; margin: 1.5rem 0 0.5rem; }
-    p { margin: 0 0 1rem; }
-    a { color: var(--accent); }
-    ol.steps, ul.plain {
-      padding-left: 1.25rem;
-      margin: 0 0 1rem;
-    }
-    ol.steps li, ul.plain li { margin-bottom: 0.6rem; }
-    .card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.25rem 1.4rem;
-      margin-bottom: 1rem;
-    }
-    .card h3 { margin-top: 0; color: var(--accent); }
-    .card p { margin: 0 0 0.6rem; color: var(--muted); font-size: 0.97rem; }
-    .card p:last-child { margin-bottom: 0; }
-    .card .formula {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      color: var(--text);
-      background: var(--bg);
-      border-radius: 6px;
-      padding: 0.45rem 0.7rem;
-      font-size: 0.92rem;
-      margin: 0.6rem 0;
-      overflow-x: auto;
-    }
-    .flyby-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-      gap: 1rem;
-      margin: 1.25rem 0;
-    }
-    .flyby-grid .card h3 { margin-top: 0; }
-    .flyby-grid .card p { margin: 0; }
-    pre.flow {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1rem 1.25rem;
-      overflow-x: auto;
-      font-size: 0.9rem;
-      line-height: 1.5;
-      color: var(--text);
-    }
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin: 1rem 0;
-      font-size: 0.95rem;
-    }
-    th, td {
-      text-align: left;
-      padding: 0.6rem 0.75rem;
-      border-bottom: 1px solid var(--border);
-      vertical-align: top;
-    }
-    th { color: var(--accent-2); font-weight: 600; }
-    .names {
-      columns: 2;
-      column-gap: 2rem;
-      padding-left: 1.25rem;
-      color: var(--muted);
-    }
-    .names li { break-inside: avoid; margin-bottom: 0.3rem; }
-    footer {
-      text-align: center;
-      color: var(--muted);
-      font-size: 0.9rem;
-      padding: 2rem 1.5rem 3rem;
-      border-top: 1px solid var(--border);
-    }
-    blockquote {
-      margin: 2rem 0 0;
-      font-style: italic;
-      color: var(--muted);
-      text-align: center;
-    }
-    @media (max-width: 600px) {
-      .names { columns: 1; }
-      nav { font-size: 0.9rem; }
-    }
-  </style>
-</head>
-<body>
+  <head>
+    <meta
+      name="google-site-verification"
+      content="gO0CTOShHkXM061GOuPzrd6EWwAwOj2rq7mWO-B2IdI"
+    />
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>
+      Perigee Zero: Europa Clipper Gravity-Assist Trajectory Reconstruction
+    </title>
+    <meta
+      name="description"
+      content="Perigee Zero is an open-source, hands-on computational astrodynamics course by the Astronomy Club, IIT Kanpur. Students reconstruct NASA's Europa Clipper Mars–Earth gravity-assist trajectory in Python using real JPL HORIZONS data."
+    />
+    <meta
+      name="keywords"
+      content="Perigee Zero, Europa Clipper, gravity assist, Astronomy Club IIT Kanpur, JPL HORIZONS, orbital mechanics, Python"
+    />
+    <style>
+      :root {
+        --bg: #0b0f1a;
+        --surface: #131a2b;
+        --text: #e6e9f2;
+        --muted: #9aa3b8;
+        --accent: #7aa2ff;
+        --accent-2: #b38cff;
+        --border: #22304d;
+        color-scheme: dark;
+      }
+      * {
+        box-sizing: border-box;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        margin: 0;
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        line-height: 1.65;
+        color: var(--text);
+        background: var(--bg);
+      }
+      header {
+        padding: 4rem 1.5rem 3rem;
+        text-align: center;
+        background: radial-gradient(ellipse at top, #1b2547 0%, var(--bg) 70%);
+        border-bottom: 1px solid var(--border);
+      }
+      header .tag {
+        display: inline-block;
+        font-size: 0.85rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--accent-2);
+        margin-bottom: 1rem;
+      }
+      header h1 {
+        margin: 0 0 1rem;
+        font-size: clamp(2rem, 5vw, 3rem);
+        line-height: 1.15;
+      }
+      header p.lead {
+        max-width: 44rem;
+        margin: 0 auto;
+        color: var(--muted);
+        font-size: 1.15rem;
+      }
+      nav {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem 1.25rem;
+        padding: 1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        position: sticky;
+        top: 0;
+        background: rgba(11, 15, 26, 0.92);
+        backdrop-filter: blur(6px);
+        z-index: 10;
+      }
+      nav a {
+        color: var(--accent);
+        text-decoration: none;
+        font-size: 0.95rem;
+      }
+      nav a:hover {
+        text-decoration: underline;
+      }
+      main {
+        max-width: 52rem;
+        margin: 0 auto;
+        padding: 2.5rem 1.5rem 4rem;
+      }
+      section {
+        margin-bottom: 3.5rem;
+      }
+      h2 {
+        font-size: 1.6rem;
+        margin: 0 0 1rem;
+        padding-bottom: 0.4rem;
+        border-bottom: 1px solid var(--border);
+      }
+      h3 {
+        font-size: 1.15rem;
+        margin: 1.5rem 0 0.5rem;
+      }
+      p {
+        margin: 0 0 1rem;
+      }
+      a {
+        color: var(--accent);
+      }
+      ol.steps,
+      ul.plain {
+        padding-left: 1.25rem;
+        margin: 0 0 1rem;
+      }
+      ol.steps li,
+      ul.plain li {
+        margin-bottom: 0.6rem;
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1.25rem 1.4rem;
+        margin-bottom: 1rem;
+      }
+      .card h3 {
+        margin-top: 0;
+        color: var(--accent);
+      }
+      .card p {
+        margin: 0 0 0.6rem;
+        color: var(--muted);
+        font-size: 0.97rem;
+      }
+      .card p:last-child {
+        margin-bottom: 0;
+      }
+      .card .formula {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+        color: var(--text);
+        background: var(--bg);
+        border-radius: 6px;
+        padding: 0.45rem 0.7rem;
+        font-size: 0.92rem;
+        margin: 0.6rem 0;
+        overflow-x: auto;
+      }
+      .flyby-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+        gap: 1rem;
+        margin: 1.25rem 0;
+      }
+      .flyby-grid .card h3 {
+        margin-top: 0;
+      }
+      .flyby-grid .card p {
+        margin: 0;
+      }
+      pre.flow {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 10px;
+        padding: 1rem 1.25rem;
+        overflow-x: auto;
+        font-size: 0.9rem;
+        line-height: 1.5;
+        color: var(--text);
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 1rem 0;
+        font-size: 0.95rem;
+      }
+      th,
+      td {
+        text-align: left;
+        padding: 0.6rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+      th {
+        color: var(--accent-2);
+        font-weight: 600;
+      }
+      .names {
+        columns: 2;
+        column-gap: 2rem;
+        padding-left: 1.25rem;
+        color: var(--muted);
+      }
+      .names li {
+        break-inside: avoid;
+        margin-bottom: 0.3rem;
+      }
+      footer {
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.9rem;
+        padding: 2rem 1.5rem 3rem;
+        border-top: 1px solid var(--border);
+      }
+      blockquote {
+        margin: 2rem 0 0;
+        font-style: italic;
+        color: var(--muted);
+        text-align: center;
+      }
+      @media (max-width: 600px) {
+        .names {
+          columns: 1;
+        }
+        nav {
+          font-size: 0.9rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <span class="tag">Winter Project 2026 · Astronomy Club, IIT Kanpur</span>
+      <h1>Perigee Zero</h1>
+      <p class="lead">
+        An open-source, hands-on course in computational astrodynamics. Students
+        rebuild NASA's Europa Clipper gravity-assist trajectory in Python, using
+        real JPL HORIZONS data.
+      </p>
+    </header>
 
-<header>
-  <span class="tag">Winter Project 2026 · Astronomy Club, IIT Kanpur</span>
-  <h1>Perigee Zero</h1>
-  <p class="lead">An open-source, hands-on course in computational astrodynamics. Students rebuild NASA's Europa Clipper gravity-assist trajectory in Python, using real JPL HORIZONS data.</p>
-</header>
+    <nav>
+      <a href="#what">What it is</a>
+      <a href="#mission">The mission</a>
+      <a href="#doing">What we are doing</a>
+      <a href="#modules">Course modules</a>
+      <a href="#how">How it works</a>
+      <a href="#data">Data</a>
+      <a href="#team">Team</a>
+      <a href="#links">Links</a>
+    </nav>
 
-<nav>
-  <a href="#what">What it is</a>
-  <a href="#mission">The mission</a>
-  <a href="#doing">What we are doing</a>
-  <a href="#modules">Course modules</a>
-  <a href="#how">How it works</a>
-  <a href="#data">Data</a>
-  <a href="#team">Team</a>
-  <a href="#links">Links</a>
-</nav>
+    <main>
+      <section id="what">
+        <h2>What is Perigee Zero?</h2>
+        <p>
+          Perigee Zero is an educational laboratory created by the Astronomy
+          Club at IIT Kanpur. It is open-source and designed for students with
+          little or no prior programming background. Students start from physics
+          intuition, such as vectors and conic sections at JEE level, and
+          gradually build a Python pipeline that loads real NASA and JPL state
+          vectors, reconstructs the orbital geometry, models hyperbolic flybys,
+          and measures the Earth slingshot.
+        </p>
+        <p>
+          The name refers to the perigee, the closest point of a spacecraft's
+          approach to a planet. The project's central question is one that
+          spacecraft navigators face: why not fly straight to the destination?
+        </p>
+        <p>
+          The project is run as the Astronomy Club's Winter Project 2026. It is
+          not a black-box software package. Each piece is built by hand, from
+          fundamental physics and vector mathematics.
+        </p>
+      </section>
 
-<main>
+      <section id="mission">
+        <h2>The mission behind it</h2>
+        <p>
+          On 14 October 2024, NASA launched <strong>Europa Clipper</strong>, one
+          of the largest planetary exploration spacecraft NASA has flown. Its
+          goal is to investigate whether Jupiter's icy moon Europa could be
+          habitable. Beneath Europa's ice crust is a global liquid-water ocean.
+        </p>
+        <p>
+          Launching a spacecraft of about 5,800 kg straight into a transfer
+          orbit to Jupiter would need an impractical amount of propellant.
+          Instead, mission navigators designed a
+          <strong>Mars–Earth Gravity-Assist (MEGA)</strong> trajectory. The
+          planned sequence is:
+        </p>
+        <div class="flyby-grid">
+          <div class="card">
+            <h3>Mars flyby</h3>
+            <p>
+              1 March 2025, at an altitude of about 884 km. Gravity braked the
+              spacecraft.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Earth flyby</h3>
+            <p>
+              3 December 2026, planned at an altitude of about 3,200 km. Gravity
+              sped the spacecraft up.
+            </p>
+          </div>
+          <div class="card">
+            <h3>Jupiter orbit insertion</h3>
+            <p>Planned for 11 April 2030.</p>
+          </div>
+        </div>
+        <p>
+          Each flyby uses a planet's gravity to change the spacecraft's speed
+          and direction, without spending fuel on the same scale as a direct
+          burn.
+        </p>
+      </section>
 
-  <section id="what">
-    <h2>What is Perigee Zero?</h2>
-    <p>Perigee Zero is an educational laboratory created by the Astronomy Club at IIT Kanpur. It is open-source and designed for students with little or no prior programming background. Students start from physics intuition, such as vectors and conic sections at JEE level, and gradually build a Python pipeline that loads real NASA and JPL state vectors, reconstructs the orbital geometry, models hyperbolic flybys, and measures the Earth slingshot.</p>
-    <p>The name refers to the perigee, the closest point of a spacecraft's approach to a planet. The project's central question is one that spacecraft navigators face: why not fly straight to the destination?</p>
-    <p>The project is run as the Astronomy Club's Winter Project 2026. It is not a black-box software package. Each piece is built by hand, from fundamental physics and vector mathematics.</p>
-  </section>
+      <section id="doing">
+        <h2>What we are doing</h2>
+        <p>
+          Students work through six stages. Each stage builds on the previous
+          one.
+        </p>
+        <ol class="steps">
+          <li>
+            <strong>Calculate the fuel limit.</strong> Apply the rocket equation
+            to show why a direct Earth-to-Jupiter flight would need a very large
+            fuel mass.
+          </li>
+          <li>
+            <strong>Derive two-body orbits.</strong> Compute vis-viva speeds,
+            circular and escape thresholds, and Hohmann transfer durations and
+            &Delta;v budgets.
+          </li>
+          <li>
+            <strong>Model the hyperbolic encounter.</strong> Compute the
+            hyperbolic excess speed (v&infin;), eccentricity, turning angle, and
+            impact parameter of a gravity assist.
+          </li>
+          <li>
+            <strong>Ingest real JPL HORIZONS ephemerides.</strong> Process
+            position and velocity vectors across coordinate frames and time
+            standards.
+          </li>
+          <li>
+            <strong>Measure the 3 December 2026 Earth flyby.</strong>
+            Reconstruct the encounter from hourly and 1-minute ephemeris data,
+            and extract the closest approach, the velocity turn, and the change
+            in heliocentric kinetic energy.
+          </li>
+          <li>
+            <strong>Experiment in the Slingshot Lab.</strong> Sweep approach
+            velocity and perigee altitude to test where patched-conic
+            approximations hold and where they break down.
+          </li>
+        </ol>
+        <p>
+          The course ends with a combined Final Notebook. Students merge their
+          module work into one report, with a results summary and a section on
+          model limitations.
+        </p>
+      </section>
 
-  <section id="mission">
-    <h2>The mission behind it</h2>
-    <p>On 14 October 2024, NASA launched <strong>Europa Clipper</strong>, one of the largest planetary exploration spacecraft NASA has flown. Its goal is to investigate whether Jupiter's icy moon Europa could be habitable. Beneath Europa's ice crust is a global liquid-water ocean.</p>
-    <p>Launching a spacecraft of about 5,800 kg straight into a transfer orbit to Jupiter would need an impractical amount of propellant. Instead, mission navigators designed a <strong>Mars–Earth Gravity-Assist (MEGA)</strong> trajectory. The planned sequence is:</p>
-    <div class="flyby-grid">
-      <div class="card">
-        <h3>Mars flyby</h3>
-        <p>1 March 2025, at an altitude of about 884 km. Gravity braked the spacecraft.</p>
-      </div>
-      <div class="card">
-        <h3>Earth flyby</h3>
-        <p>3 December 2026, planned at an altitude of about 3,200 km. Gravity sped the spacecraft up.</p>
-      </div>
-      <div class="card">
-        <h3>Jupiter orbit insertion</h3>
-        <p>Planned for 11 April 2030.</p>
-      </div>
-    </div>
-    <p>Each flyby uses a planet's gravity to change the spacecraft's speed and direction, without spending fuel on the same scale as a direct burn.</p>
-  </section>
+      <section id="modules">
+        <h2>Course modules</h2>
+        <p>
+          The course is taught in four modules, each with its own slides and
+          notebooks. Each module below summarises the physics students cover and
+          the result they reach.
+        </p>
 
-  <section id="doing">
-    <h2>What we are doing</h2>
-    <p>Students work through six stages. Each stage builds on the previous one.</p>
-    <ol class="steps">
-      <li><strong>Calculate the fuel limit.</strong> Apply the rocket equation to show why a direct Earth-to-Jupiter flight would need a very large fuel mass.</li>
-      <li><strong>Derive two-body orbits.</strong> Compute vis-viva speeds, circular and escape thresholds, and Hohmann transfer durations and &Delta;v budgets.</li>
-      <li><strong>Model the hyperbolic encounter.</strong> Compute the hyperbolic excess speed (v&infin;), eccentricity, turning angle, and impact parameter of a gravity assist.</li>
-      <li><strong>Ingest real JPL HORIZONS ephemerides.</strong> Process position and velocity vectors across coordinate frames and time standards.</li>
-      <li><strong>Measure the 3 December 2026 Earth flyby.</strong> Reconstruct the encounter from hourly and 1-minute ephemeris data, and extract the closest approach, the velocity turn, and the change in heliocentric kinetic energy.</li>
-      <li><strong>Experiment in the Slingshot Lab.</strong> Sweep approach velocity and perigee altitude to test where patched-conic approximations hold and where they break down.</li>
-    </ol>
-    <p>The course ends with a combined Final Notebook. Students merge their module work into one report, with a results summary and a section on model limitations.</p>
-  </section>
+        <div class="card">
+          <h3>Module 1 · Why rockets burn so much fuel</h3>
+          <p>
+            A rocket works by throwing its own mass backward, so momentum is
+            conserved and the rocket speeds up. Tsiolkovsky's rocket equation
+            gives the speed change the rocket can reach:
+          </p>
+          <div class="formula">
+            &Delta;v = v<sub>e</sub> ln(m<sub>0</sub> / m<sub>f</sub>), with
+            v<sub>e</sub> = I<sub>sp</sub> g<sub>0</sub>
+          </div>
+          <p>
+            Because the fuel needed grows exponentially with &Delta;v, a direct
+            flight to Jupiter (a shortfall of about 6.3 km/s) would need roughly
+            87% of the starting mass as fuel. Staging, which drops empty tanks
+            mid-flight, is one way around this limit.
+          </p>
+        </div>
 
-  <section id="modules">
-    <h2>Course modules</h2>
-    <p>The course is taught in four modules, each with its own slides and notebooks. Each module below summarises the physics students cover and the result they reach.</p>
+        <div class="card">
+          <h3>Module 2 · Orbits and the cheapest route</h3>
+          <p>
+            Orbits are shapes set by energy and angular momentum. Students
+            revisit Kepler's laws and derive the vis-viva equation:
+          </p>
+          <div class="formula">v<sup>2</sup> = &mu; (2/r &minus; 1/a)</div>
+          <p>
+            At Earth's distance from the Sun, the circular speed is about 29.8
+            km/s and the escape speed is about 42.1 km/s. A Hohmann transfer,
+            the cheapest two-burn route between orbits, takes about 998 days to
+            reach Jupiter and needs a departure speed of about 38.6 km/s.
+          </p>
+        </div>
 
-    <div class="card">
-      <h3>Module 1 · Why rockets burn so much fuel</h3>
-      <p>A rocket works by throwing its own mass backward, so momentum is conserved and the rocket speeds up. Tsiolkovsky's rocket equation gives the speed change the rocket can reach:</p>
-      <div class="formula">&Delta;v = v<sub>e</sub> ln(m<sub>0</sub> / m<sub>f</sub>), with v<sub>e</sub> = I<sub>sp</sub> g<sub>0</sub></div>
-      <p>Because the fuel needed grows exponentially with &Delta;v, a direct flight to Jupiter (a shortfall of about 6.3 km/s) would need roughly 87% of the starting mass as fuel. Staging, which drops empty tanks mid-flight, is one way around this limit.</p>
-    </div>
+        <div class="card">
+          <h3>Module 3 · Flyby hyperbolas and real data</h3>
+          <p>
+            In a planet's frame, gravity changes a spacecraft's direction but
+            not its speed. The speed at infinity, v&infin;, is the same on the
+            way in and the way out. The path bends through an angle:
+          </p>
+          <div class="formula">
+            &delta; = 2 arcsin(1 / e), with e = 1 + r<sub>p</sub> v&infin;<sup
+              >2</sup
+            >
+            / &mu;
+          </div>
+          <p>
+            For a 6 km/s approach at 3,200 km altitude, the bend is about 65
+            degrees. The module also introduces the real data: JPL HORIZONS
+            tables give positions and velocities in Sun-centred vectors, in AU
+            and AU/day, with times in TDB.
+          </p>
+        </div>
 
-    <div class="card">
-      <h3>Module 2 · Orbits and the cheapest route</h3>
-      <p>Orbits are shapes set by energy and angular momentum. Students revisit Kepler's laws and derive the vis-viva equation:</p>
-      <div class="formula">v<sup>2</sup> = &mu; (2/r &minus; 1/a)</div>
-      <p>At Earth's distance from the Sun, the circular speed is about 29.8 km/s and the escape speed is about 42.1 km/s. A Hohmann transfer, the cheapest two-burn route between orbits, takes about 998 days to reach Jupiter and needs a departure speed of about 38.6 km/s.</p>
-    </div>
+        <div class="card">
+          <h3>Module 4 · The Earth slingshot, the lab, and why MEGA</h3>
+          <p>
+            Students measure the 3 December 2026 flyby from the tables. The
+            closest approach comes from the 1-minute data, because an hourly
+            table can miss the closest point by thousands of kilometres. Whether
+            a spacecraft gains or loses heliocentric speed depends on which side
+            of the planet it passes: a trailing pass speeds it up, and a leading
+            pass slows it down.
+          </p>
+          <p>
+            The Slingshot Lab asks whether one Earth flyby from 1 AU could reach
+            Jupiter's orbit at 5.2 AU. The answer is no. The gap is about 7
+            km/s, so one flyby cannot do it alone. Mars is used first to reshape
+            the orbit, which is why the mission is designed as a Mars–Earth
+            chain.
+          </p>
+        </div>
+      </section>
 
-    <div class="card">
-      <h3>Module 3 · Flyby hyperbolas and real data</h3>
-      <p>In a planet's frame, gravity changes a spacecraft's direction but not its speed. The speed at infinity, v&infin;, is the same on the way in and the way out. The path bends through an angle:</p>
-      <div class="formula">&delta; = 2 arcsin(1 / e), with e = 1 + r<sub>p</sub> v&infin;<sup>2</sup> / &mu;</div>
-      <p>For a 6 km/s approach at 3,200 km altitude, the bend is about 65 degrees. The module also introduces the real data: JPL HORIZONS tables give positions and velocities in Sun-centred vectors, in AU and AU/day, with times in TDB.</p>
-    </div>
-
-    <div class="card">
-      <h3>Module 4 · The Earth slingshot, the lab, and why MEGA</h3>
-      <p>Students measure the 3 December 2026 flyby from the tables. The closest approach comes from the 1-minute data, because an hourly table can miss the closest point by thousands of kilometres. Whether a spacecraft gains or loses heliocentric speed depends on which side of the planet it passes: a trailing pass speeds it up, and a leading pass slows it down.</p>
-      <p>The Slingshot Lab asks whether one Earth flyby from 1 AU could reach Jupiter's orbit at 5.2 AU. The answer is no. The gap is about 7 km/s, so one flyby cannot do it alone. Mars is used first to reshape the orbit, which is why the mission is designed as a Mars–Earth chain.</p>
-    </div>
-  </section>
-
-  <section id="how">
-    <h2>How it works</h2>
-    <p>The course is delivered as a sequence of Jupyter notebooks, supported by lecture slides and a shared dataset. Each notebook builds on the physics of the previous one.</p>
-    <pre class="flow">
+      <section id="how">
+        <h2>How it works</h2>
+        <p>
+          The course is delivered as a sequence of Jupyter notebooks, supported
+          by lecture slides and a shared dataset. Each notebook builds on the
+          physics of the previous one.
+        </p>
+        <pre class="flow">
   The rocket equation        Why a direct flight is too expensive
           |
           v
@@ -283,67 +468,107 @@
           |
           v
   Slingshot lab              Can one flyby reach Jupiter?
-    </pre>
-    <p>Students use Python with NumPy, pandas, SciPy, Matplotlib, and Astropy. The notebooks use interactive sliders in the early stages, and the Final Notebook replaces them with static figures.</p>
-  </section>
+    </pre
+        >
+        <p>
+          Students use Python with NumPy, pandas, SciPy, Matplotlib, and
+          Astropy. The notebooks use interactive sliders in the early stages,
+          and the Final Notebook replaces them with static figures.
+        </p>
+      </section>
 
-  <section id="data">
-    <h2>The data</h2>
-    <p>The spacecraft and planet positions come from <strong>NASA JPL HORIZONS</strong>, the Solar System ephemeris service run by NASA's Jet Propulsion Laboratory. A build script queries HORIZONS and writes the tables the notebooks use.</p>
-    <p>The course uses the <strong>pre</strong> tables: the trajectory NASA planned before the flyby, including planned course corrections. These frozen files are everything students need. They are used throughout the course, and every number in a student report is based on them.</p>
-    <p>The closest approach is measured from a 1-minute dataset, because near the flyby Clipper moves at roughly 39,000 km per hour. An hourly table can miss the closest point by thousands of kilometres.</p>
-  </section>
+      <section id="data">
+        <h2>The data</h2>
+        <p>
+          The spacecraft and planet positions come from
+          <strong>NASA JPL HORIZONS</strong>, the Solar System ephemeris service
+          run by NASA's Jet Propulsion Laboratory. A build script queries
+          HORIZONS and writes the tables the notebooks use.
+        </p>
+        <p>
+          The course uses the <strong>pre</strong> tables: the trajectory NASA
+          planned before the flyby, including planned course corrections. These
+          frozen files are everything students need. They are used throughout
+          the course, and every number in a student report is based on them.
+        </p>
+        <p>
+          The closest approach is measured from a 1-minute dataset, because near
+          the flyby Clipper moves at roughly 39,000 km per hour. An hourly table
+          can miss the closest point by thousands of kilometres.
+        </p>
+      </section>
 
-  <section id="team">
-    <h2>Team</h2>
-    <p>Perigee Zero is designed and mentored by the <strong>Astronomy Club, IIT Kanpur</strong>.</p>
-    <h3>Mentors</h3>
-    <ul class="plain">
-      <li>Sayantan Mondal</li>
-      <li>Furzaan S Ullah</li>
-      <li>Sheetal</li>
-    </ul>
-    <h3>Mentees</h3>
-    <ul class="names">
-      <li>Aarush Mehta</li>
-      <li>Aarush Mishra</li>
-      <li>Abhigyan Singh Bhadauria</li>
-      <li>Belekar Samyak Dhananjay</li>
-      <li>Durvasula Yashaswini Kameswari</li>
-      <li>Eshan Rawat</li>
-      <li>Gaurav Goswami</li>
-      <li>M Aditya</li>
-      <li>Naman</li>
-      <li>Ojas Jain</li>
-      <li>Paanikarna Chaubey</li>
-      <li>Perna Karthikeya</li>
-      <li>Rishith Kyatham</li>
-      <li>Rishith Raj Raizada</li>
-      <li>Rohneesh Sachan</li>
-      <li>Sanketh S Prabhu</li>
-      <li>Saurabh Keshri</li>
-      <li>Viraj Juneja</li>
-    </ul>
-  </section>
+      <section id="team">
+        <h2>Team</h2>
+        <p>
+          Perigee Zero is designed and mentored by the
+          <strong>Astronomy Club, IIT Kanpur</strong>.
+        </p>
+        <h3>Mentors</h3>
+        <ul class="plain">
+          <li>Sayantan Mondal</li>
+          <li>Furzaan S Ullah</li>
+          <li>Sheetal</li>
+        </ul>
+        <h3>Mentees</h3>
+        <ul class="names">
+          <li>Aarush Mehta</li>
+          <li>Aarush Mishra</li>
+          <li>Abhigyan Singh Bhadauria</li>
+          <li>Belekar Samyak Dhananjay</li>
+          <li>Durvasula Yashaswini Kameswari</li>
+          <li>Eshan Rawat</li>
+          <li>Gaurav Goswami</li>
+          <li>M Aditya</li>
+          <li>Naman</li>
+          <li>Ojas Jain</li>
+          <li>Perna Karthikeya</li>
+          <li>Rishith Kyatham</li>
+          <li>Rishith Raj Raizada</li>
+          <li>Rohneesh Sachan</li>
+          <li>Sanketh S Prabhu</li>
+          <li>Saurabh Keshri</li>
+          <li>Viraj Juneja</li>
+        </ul>
+      </section>
 
-  <section id="links">
-    <h2>Links and references</h2>
-    <ul class="plain">
-      <li>Source code and notebooks: <a href="https://github.com/SayantanMondal1317/PERIGEE-ZERO">github.com/SayantanMondal1317/PERIGEE-ZERO</a></li>
-      <li>Mission information: <a href="https://science.nasa.gov/mission/europa-clipper/">NASA Science, Europa Clipper</a></li>
-      <li>Mission data: <a href="https://ssd.jpl.nasa.gov/horizons/">NASA JPL HORIZONS</a>, courtesy of NASA and JPL Solar System Dynamics Group</li>
-      <li>Astronomy Club, IIT Kanpur: <a href="https://astroclubiitk.in/">astroclubiitk.in</a></li>
-      <li>Curtis, H. D., <em>Orbital Mechanics for Engineering Students</em></li>
-      <li>Braeunig, R. A., <em>Basics of Space Flight</em></li>
-    </ul>
-    <blockquote>"Somewhere, something incredible is waiting to be known." — Carl Sagan</blockquote>
-  </section>
+      <section id="links">
+        <h2>Links and references</h2>
+        <ul class="plain">
+          <li>
+            Source code and notebooks:
+            <a href="https://github.com/SayantanMondal1317/PERIGEE-ZERO"
+              >github.com/SayantanMondal1317/PERIGEE-ZERO</a
+            >
+          </li>
+          <li>
+            Mission information:
+            <a href="https://science.nasa.gov/mission/europa-clipper/"
+              >NASA Science, Europa Clipper</a
+            >
+          </li>
+          <li>
+            Mission data:
+            <a href="https://ssd.jpl.nasa.gov/horizons/">NASA JPL HORIZONS</a>,
+            courtesy of NASA and JPL Solar System Dynamics Group
+          </li>
+          <li>
+            Astronomy Club, IIT Kanpur:
+            <a href="https://astroclubiitk.in/">astroclubiitk.in</a>
+          </li>
+          <li>
+            Curtis, H. D., <em>Orbital Mechanics for Engineering Students</em>
+          </li>
+          <li>Braeunig, R. A., <em>Basics of Space Flight</em></li>
+        </ul>
+        <blockquote>
+          "Somewhere, something incredible is waiting to be known." — Carl Sagan
+        </blockquote>
+      </section>
+    </main>
 
-</main>
-
-<footer>
-  Perigee Zero · Astronomy Club, IIT Kanpur · Winter Project 2026
-</footer>
-
-</body>
+    <footer>
+      Perigee Zero · Astronomy Club, IIT Kanpur · Winter Project 2026
+    </footer>
+  </body>
 </html>
