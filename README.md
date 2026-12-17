@@ -87,7 +87,6 @@ Rather than relying on black-box commercial software or opaque astrodynamics too
 - Rishith Raj Raizada 260860
 - Rohneesh Sachan 261290013
 - Sanketh S Prabhu 260928
-- Saurabh Keshri 260956
 - Viraj Juneja 261195
 
 ---
