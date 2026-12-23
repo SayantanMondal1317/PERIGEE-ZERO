@@ -82,13 +82,11 @@ Rather than relying on black-box commercial software or opaque astrodynamics too
 - M Aditya 260574
 - Naman 260670
 - Ojas Jain 260707
-- Paanikarna Chaubey 260715
 - Perna Karthikeya 260754
 - Rishith Kyatham 260859
 - Rishith Raj Raizada 260860
 - Rohneesh Sachan 261290013
 - Sanketh S Prabhu 260928
-- Saurabh Keshri 260956
 - Viraj Juneja 261195
 
 ---
