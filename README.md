@@ -8,7 +8,7 @@
 [![Project Webpage](https://img.shields.io/badge/Project-Webpage-green.svg)](https://sayantanmondal1317.github.io/PERIGEE-ZERO/)
 
 > **Winter Project 2026 · Astronomy Club, IIT Kanpur**  
-> An interactive computational astrodynamics curriculum reverse-engineering NASA’s **Europa Clipper Mars–Earth Gravity-Assist (MEGA)** trajectory using real NASA JPL HORIZONS ephemeris data.
+> A mentor-led computational astrodynamics winter project reverse-engineering NASA’s **Europa Clipper Mars–Earth Gravity-Assist (MEGA)** trajectory using real NASA JPL HORIZONS ephemeris data.
 
 ---
 
@@ -22,13 +22,13 @@ Launching a ~5,800 kg spacecraft directly into a transfer orbit to Jupiter would
 2. **Earth Flyby** — 3 December 2026 (altitude $\approx 3,200\text{ km}$, trailing gravity-assist boost)
 3. **Jupiter Orbit Insertion** — 11 April 2030
 
-**Perigee Zero** is an open-source, hands-on educational curriculum created by the Astronomy Club at IIT Kanpur. Starting from fundamental physics and vector mathematics (no heavy astrodynamics black boxes), students progress through four structured teaching sessions (`Meet01`–`Meet04`), a curated NASA JPL HORIZONS ephemeris dataset (`#MAIN/DATA/`), and guided Jupyter notebooks (`#MAIN/NOTEBOOK TASKS/`), culminating in a unified reconstruction notebook (`Final_Notebook.ipynb`).
+**Perigee Zero** is an **Astronomy Club, IIT Kanpur Winter Project** bringing together 3 mentors and 16 mentees for a hands-on reconstruction of the mission. Starting from fundamental physics and vector mathematics (no heavy astrodynamics black boxes), the cohort works through four structured meet sessions (`Meet01`–`Meet04`), a curated NASA JPL HORIZONS ephemeris dataset (`#MAIN/DATA/`), and guided Jupyter notebooks (`#MAIN/NOTEBOOK TASKS/`), culminating in a unified reconstruction notebook (`Final_Notebook.ipynb`) and technical report.
 
 ---
 
-## 2. System Architecture & Curriculum Pipeline
+## 2. Project Architecture & Winter Project Workflow
 
-The core project lives entirely inside `#MAIN/`. Data scripts pull and validate NASA JPL HORIZONS state vectors into `#MAIN/DATA/`, the four Meet slide decks introduce the physics in sequence, and each session maps directly to the core notebook tasks that students assemble into `Final_Notebook.ipynb`.
+Organized under `#MAIN/`, this **Astronomy Club, IIT Kanpur Winter Project** flows from NASA JPL HORIZONS data ingestion and validation through four mentor-led meet sessions (`Meet01`–`Meet04`), guided notebook tasks, cohort pull-request submissions, and the final report.
 
 ```mermaid
 flowchart TD
@@ -43,7 +43,7 @@ flowchart TD
         CSVs["Ephemeris CSVs & manifest.json (Daily, Hourly, 1-min)"]
     end
 
-    subgraph Slides["#MAIN/SLIDES/ — Core Teaching Decks"]
+    subgraph Slides["#MAIN/SLIDES/ — Meet Sessions (Astro Club, IITK)"]
         M1["Meet01_Fuel_Problem.pdf"]
         M2["Meet02_Orbits_Hohmann.pdf"]
         M3["Meet03_Flyby_And_Real_Data.pdf"]
@@ -51,7 +51,7 @@ flowchart TD
         Guide["Final_Notebook_Assembly_Guide.pdf"]
     end
 
-    subgraph Tasks["#MAIN/NOTEBOOK TASKS/ — Core Homework Pipeline"]
+    subgraph Tasks["#MAIN/NOTEBOOK TASKS/ — Guided Project Tasks"]
         NB0["Notebook0_Getting_Started.ipynb (Python & Pandas Basics)"]
         NB1["Notebook1_Fuel_Problem.ipynb (Rocket Equation)"]
         NB2["Notebook2_Orbits_Hohmann.ipynb (Orbits & Hohmann Transfer)"]
@@ -63,8 +63,8 @@ flowchart TD
         OptNB["Mini_astroquery.ipynb (Optional Live Query)"]
     end
 
-    subgraph Outputs["Deliverables & Cohort Workflow"]
-        Mentees["16 Mentee Submission Folders (PR Mirrors of Tasks)"]
+    subgraph Outputs["Winter Project 2026 — Cohort & Deliverables"]
+        Mentees["16 Mentee PR Submissions (Astro Club, IITK Cohort)"]
         Report["Perigee Zero Report.pdf & Presentation.pdf"]
     end
 
@@ -98,7 +98,7 @@ flowchart TD
 
 ## 3. Core Modules: Slides, Notebooks & Physics
 
-Every core notebook inside `#MAIN/NOTEBOOK TASKS/` pairs with a corresponding lecture deck in `#MAIN/SLIDES/` and builds one link of the trajectory reconstruction chain:
+Every core notebook inside `#MAIN/NOTEBOOK TASKS/` pairs with a corresponding meet deck in `#MAIN/SLIDES/` and builds one link of the trajectory reconstruction chain:
 
 | Stage | Slide Deck (`#MAIN/SLIDES/`) | Notebook Task (`#MAIN/NOTEBOOK TASKS/`) | Core Physics & Implementation | Data Used (`#MAIN/DATA/`) |
 | :--- | :--- | :--- | :--- | :--- |
@@ -132,7 +132,7 @@ For detailed setup and script usage instructions, see [`#MAIN/DATA/README.md`](.
 
 ## 5. Repository Structure
 
-The authoritative curriculum, datasets, scripts, and teaching materials are organized under `#MAIN/`:
+The winter project's datasets, scripts, meet decks, and master task notebooks are organized under `#MAIN/`:
 
 ```text
 PERIGEE-ZERO/
